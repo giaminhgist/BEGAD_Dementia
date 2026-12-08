@@ -1,0 +1,93 @@
+# Baseline CN vs (MCI+AD) (early fusion). Paths are relative to the repository root.
+data_path: dataset/dementia_features/participant_features.csv
+dictionary_path: dataset/dementia_features/feature_dictionary.csv
+output_root: output/baseline
+
+# Shared subject-grouped folds (StratifiedGroupKFold 4x4, shuffle, random_state=42).
+folds:
+  outer: dataset/fold/outer_folds_seed42.csv
+  inner: dataset/fold/inner_folds_seed42.csv
+
+# Shared seed list (top-level `seeds:`); its length is the seed count.
+seeds_file: src/config/seeds.yaml
+
+cohort:
+  session_col: session_id
+  subject_col: subject_id
+  group_col: group_code
+  classes: {CN: 0, MCI: 1, AD: 2}  # every 0/1/2 session is kept; used_in_analysis is NOT filtered
+  positive_codes: [1, 2]           # MCI and AD are the positive (case) class
+  meta_cols: [session_id, subject_id, visit, group, group_code, used_in_analysis]
+  n_features: 125                  # feature columns must equal the dictionary, in order
+
+# Both variants are computed from the same inner out-of-fold probabilities;
+# "constrained" is the primary decision rule. Variant order sets the summary row order.
+threshold:
+  primary: constrained
+  variants:
+    youden:
+      rule: youden
+    constrained:
+      rule: youden_constrained
+      sen_min: 0.70               # sensitivity floor on the inner OOF; never chosen on test
+      spec_min: 0.30              # specificity floor; prevents the "flag everyone" point
+
+bootstrap:
+  n: 2000                         # subject-cluster draws, made once per experiment
+  seed: 20261202
+
+n_jobs: 4                         # default joblib workers for the inner grid search
+save_models: true                 # joblib bundles (canonical loadable artifacts)
+save_weights: true                # .npz/.pt weight exports plus .json sidecars
+
+# Smoke runs: first N seeds, first grid value per model, capped bootstrap draws.
+smoke:
+  seeds: 2
+  bootstrap_n: 50
+
+# Each model: enabled, n_jobs, fixed params and grid (dict or list of dicts).
+models:
+  lr:
+    enabled: true
+    n_jobs: 1
+    params: {solver: liblinear, class_weight: balanced, max_iter: 2000}
+    grid:
+      C: [0.01, 0.1, 1, 10]
+      l1_ratio: [0.0, 1.0]
+  svm:
+    enabled: true
+    n_jobs: 4
+    params: {class_weight: balanced, calib_folds: 4}   # sigmoid calibration, subject-grouped
+    grid:
+      - {kernel: [rbf], C: [0.1, 1, 10], gamma: [scale, 0.01, 0.001]}
+      - {kernel: [linear], C: [0.01, 0.1, 1]}
+  rf:
+    enabled: true
+    n_jobs: 4
+    params: {n_estimators: 125, class_weight: balanced, min_samples_leaf: 3, n_jobs: 1}
+    grid:
+      max_depth: [3, null]
+      max_features: [sqrt, 0.3]
+  knn:
+    enabled: true
+    n_jobs: 1
+    params: {}
+    grid:
+      n_neighbors: [3, 5, 7, 11, 15]
+      weights: [uniform, distance]
+  kmeans:
+    enabled: true
+    n_jobs: 1
+    params: {}
+    grid:
+      n_clusters: [2, 3, 4, 6, 8]
+  fnn:
+    enabled: true
+    n_jobs: 4
+    # early stopping on a subject-grouped holdout
+    params: {max_epochs: 300, patience: 20, batch_size: 32, val_frac: 0.2, fixed_epochs: 100}
+    grid:
+      hidden: [[16], [32, 16]]
+      dropout: [0.2, 0.5]
+      weight_decay: [0.0001, 0.01]
+      lr: [0.001]

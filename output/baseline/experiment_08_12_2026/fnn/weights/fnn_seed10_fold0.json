@@ -1,0 +1,75 @@
+{
+  "architecture": {
+    "dropout": 0.2,
+    "hidden": [
+      16
+    ],
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
+  "best_params": {
+    "dropout": 0.2,
+    "hidden": [
+      16
+    ],
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
+  "exported_keys": {
+    "npz": [
+      "classes_",
+      "preprocessing__imputer__statistics_",
+      "preprocessing__scaler__mean_",
+      "preprocessing__scaler__scale_",
+      "preprocessing__variance_support",
+      "state_dict__0.bias",
+      "state_dict__0.weight",
+      "state_dict__3.bias",
+      "state_dict__3.weight"
+    ],
+    "pt": [
+      "architecture",
+      "n_features",
+      "preprocessing",
+      "state_dict",
+      "training"
+    ]
+  },
+  "files": [
+    "fnn_seed10_fold0.npz",
+    "fnn_seed10_fold0.json",
+    "fnn_seed10_fold0.pt"
+  ],
+  "model": "fnn",
+  "n_features": 125,
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 0,
+  "pt_file": "fnn_seed10_fold0.pt",
+  "pt_keys": [
+    "architecture",
+    "n_features",
+    "preprocessing",
+    "state_dict",
+    "training"
+  ],
+  "seed": 10,
+  "state_dict_keys": [
+    "0.bias",
+    "0.weight",
+    "3.bias",
+    "3.weight"
+  ],
+  "training": {
+    "batch_size": 32,
+    "best_epoch_": 14,
+    "best_loss_": 0.6964377164840698,
+    "early_stopping_": true,
+    "fixed_epochs": 100,
+    "max_epochs": 300,
+    "patience": 20,
+    "random_state": 10,
+    "val_frac": 0.2
+  },
+  "val_auc": 0.7001671245421246
+}

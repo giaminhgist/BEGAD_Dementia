@@ -1,0 +1,24 @@
+{
+  "best_params": {
+    "n_clusters": 2
+  },
+  "exported_keys": {
+    "npz": [
+      "classes_",
+      "km_.cluster_centers_",
+      "km_.inertia_",
+      "km_.labels_",
+      "rate_"
+    ]
+  },
+  "files": [
+    "kmeans_seed37_fold3.npz",
+    "kmeans_seed37_fold3.json"
+  ],
+  "model": "kmeans",
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 3,
+  "seed": 37,
+  "val_auc": 0.6365683229813665
+}

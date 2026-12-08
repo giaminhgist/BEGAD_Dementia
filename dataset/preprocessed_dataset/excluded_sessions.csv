@@ -1,0 +1,14 @@
+session_id,reason,where
+BEG-111,no gaze file in any source,participants.csv
+BEG-243,"Group=-11, unknown diagnosis, not in analysis list",original_20250305
+BEG-300,"Group=-11, unknown diagnosis, not in analysis list",original_20250305
+NPH-001,"NPH cohort, not in analysis",original_20250305
+NPH-002,"NPH cohort, not in analysis",original_20250305
+NPH-003,"NPH cohort, not in analysis",original_20250305
+NPH-004,"NPH cohort, not in analysis",original_20250305
+NPH-006,"NPH cohort, not in analysis",original_20250305
+NPH-007,"NPH cohort, not in analysis",original_20250305
+NPH-008,"NPH cohort, not in analysis",original_20250305
+NPH-011,"NPH cohort, not in analysis",original_20250305
+NPH-012,"NPH cohort, not in analysis",original_20250305
+Nph-101,"NPH cohort, not in analysis",original_20250305

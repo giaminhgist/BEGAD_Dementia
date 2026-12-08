@@ -1,0 +1,24 @@
+{
+  "best_params": {
+    "n_neighbors": 7,
+    "weights": "uniform"
+  },
+  "exported_keys": {
+    "npz": [
+      "_fit_X",
+      "_y",
+      "classes_",
+      "n_features_in_"
+    ]
+  },
+  "files": [
+    "knn_seed3407_fold2.npz",
+    "knn_seed3407_fold2.json"
+  ],
+  "model": "knn",
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 2,
+  "seed": 3407,
+  "val_auc": 0.6687996031746032
+}

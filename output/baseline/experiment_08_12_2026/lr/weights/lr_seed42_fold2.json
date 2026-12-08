@@ -1,0 +1,24 @@
+{
+  "best_params": {
+    "C": 1,
+    "l1_ratio": 1.0
+  },
+  "exported_keys": {
+    "npz": [
+      "classes_",
+      "coef_",
+      "intercept_",
+      "n_features_in_"
+    ]
+  },
+  "files": [
+    "lr_seed42_fold2.npz",
+    "lr_seed42_fold2.json"
+  ],
+  "model": "lr",
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 2,
+  "seed": 42,
+  "val_auc": 0.7660882173382173
+}

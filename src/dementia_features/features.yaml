@@ -1,0 +1,461 @@
+# CN/MCI/AD eye-tracking feature catalogue.
+# 20 task families x 6 tasks = 120 task columns, plus 5 common columns = 125 columns.
+# Only event columns are read from the gaze files; diagnosis and clinical metadata are never
+# passed to the feature code.
+#
+# Paths under `io` are relative to the project root and may be overridden on the command line.
+
+io:
+  participants: dataset/preprocessed_dataset/participants.csv
+  file_dir: dataset/preprocessed_dataset/file
+  output_dir: dataset/dementia_features
+
+version: 2
+n_columns_total: 125
+n_task_families: 20
+n_common_features: 5
+
+globals:
+  input:
+    files: dataset/preprocessed_dataset/file/<session_id>.csv
+    sessions: all 203 files; one output row per session_id
+    tasks: [KD_demo, KD_1, KD_2, KD_3, lukeminen_harj, lukeminen_1]
+    event_filter: >-
+      Keep rows whose trial_id is one of the 6 tasks above. Rows with another, missing or empty
+      trial_id are ignored everywhere, including common features.
+    event_types: Fixation and Saccade rows are both kept; which type a feature uses is stated in its formula.
+    ordering: >-
+      Within each (session, task) sort events by start_ms ascending, ties broken by end_ms ascending
+      (stable sort). F_1..F_n are the task's Fixation rows in this order; S_1..S_m its Saccade rows.
+    task_coverage: >-
+      Every task family is emitted for all 6 tasks. A family whose minimum-event condition is not met
+      in a task yields NaN for that task; it is never restricted to a subset of tasks.
+    statistics_conventions:
+      sd: sample standard deviation (ddof = 1)
+      cv: sd / mean (dimensionless); NaN if mean is 0
+      quantiles: numpy default (linear interpolation)
+      spearman: scipy.stats.spearmanr, rho only
+      proportions: count / denominator; NaN if denominator is 0
+
+  task_window:
+    t0_ms: min(start_ms) over all events (Fixation + Saccade) of the task
+    t1_ms: max(end_ms) over all events of the task
+    note: >-
+      The stimulus onset/offset is not in the gaze files; the window is defined by the events that
+      carry the task label. It includes blinks and track-loss gaps inside the task.
+
+  stimulus_geometry:
+    KD_demo:
+      media_w: 748
+      media_h: 564
+      text_left: 36
+      text_right: 720
+      line_y: [42.5, 171.5, 294.0, 418.5, 541.5]
+      line_spacing: 123.75
+    KD_1:
+      media_w: 746
+      media_h: 566
+      text_left: 29
+      text_right: 702
+      line_y: [62.5, 130.5, 196.5, 262.5, 328.5, 390.5, 457.5, 527.5]
+      line_spacing: 66.0
+    KD_2:
+      media_w: 744
+      media_h: 525
+      text_left: 38
+      text_right: 694
+      line_y: [20.5, 82.5, 144.5, 207.5, 277.0, 338.5, 398.5, 466.0]
+      line_spacing: 62.0
+    KD_3:
+      media_w: 737
+      media_h: 508
+      text_left: 18
+      text_right: 705
+      line_y: [110.5, 142.0, 174.5, 205.0, 234.5, 267.0, 297.5, 332.5]
+      line_spacing: 31.5
+    lukeminen_harj:
+      media_w: 950
+      media_h: 417
+      text_left: 51
+      text_right: 876
+      line_y: [50.0, 139.5, 185.5, 230.5, 276.5, 320.5]
+      line_spacing: 46.0
+    lukeminen_1:
+      media_w: 918
+      media_h: 917
+      text_left: 46
+      text_right: 875
+      line_y: [33.0, 79.0, 124.0, 170.0, 215.0, 261.5, 307.0, 352.5, 400.0, 443.5,
+               489.0, 534.5, 580.0, 625.5, 672.0, 715.5, 761.5, 809.0, 853.5, 900.0]
+      line_spacing: 45.5
+    derived:
+      W_text: text_right - text_left
+      media_diagonal: sqrt(media_w^2 + media_h^2)
+
+  transitions:
+    definition: >-
+      For k = 1..n-1 a transition goes from F_k to F_{k+1} (consecutive Fixation rows of the same
+      task; Saccade rows, blinks and dropped fixations between them are ignored).
+      dx_k = fix_x_mcs(F_{k+1}) - fix_x_mcs(F_k); dy_k = fix_y_mcs(F_{k+1}) - fix_y_mcs(F_k)
+      (media px, y grows downward). dist_k = sqrt(dx_k^2 + dy_k^2).
+      Fixations with NaN fix_x_mcs or fix_y_mcs are excluded from the transition sequence.
+    classes: >-
+      Each transition gets exactly one class, tested in this order:
+      1. return_sweep (RS): dx_k < -rs_dx_frac * W_text AND dy_k > rs_dy_min_frac * line_spacing
+      2. interline_regression (ILR): dy_k < ilr_dy_frac * line_spacing
+      3. refixation: dist_k < refix_dist_frac * media_w
+      4. regression: dx_k < 0
+      5. progressive: dx_k >= 0
+    params:
+      rs_dx_frac: 0.4
+      rs_dy_min_frac: -0.5
+      ilr_dy_frac: -1.0
+      refix_dist_frac: 0.04
+
+  pupil:
+    sample_valid: pupil value > 0 AND matching validity code <= 1
+    eye_value_per_event: >-
+      pupil_L = mean of the valid values among {start_pupil_left, end_pupil_left}; NaN if none valid.
+      Same for pupil_R.
+    event_pupil: mean of the non-NaN values among {pupil_L, pupil_R}; NaN if both NaN
+    session_pupil_median: median of event_pupil over all Fixation rows of the 6 tasks (non-NaN)
+    note: Pupil is single-sample at event start/end; no within-fixation trace exists.
+
+  retained_sequence:
+    definition: >-
+      Two retained samples per event (Fixation and Saccade together): the start sample and the end
+      sample. Build the sequence by interleaving start and end values of every event, sort by
+      timestamp ascending (stable), then keep one row per unique timestamp (the first row in sorted
+      order). Used by gaze_path_length with the combined ADCS gaze point
+      (start_gaze_point_x_adcs_px/start_gaze_point_y_adcs_px at the start sample,
+      end_gaze_point_x_adcs_px/end_gaze_point_y_adcs_px at the end sample).
+
+  px_per_deg:
+    definition: >-
+      For Saccade rows with non-NaN amplitude_deg, finite ADCS endpoint displacement
+      d = hypot(end_gaze_point_x_adcs_px - start_gaze_point_x_adcs_px,
+      end_gaze_point_y_adcs_px - start_gaze_point_y_adcs_px) > 0, and non-zero amplitude,
+      q = d / amplitude_deg. Take median(q) over saccades with 1 <= amplitude_deg <= 20 if at least
+      10 such saccades exist; otherwise repeat with 0.5 <= amplitude_deg <= 20. NaN if still fewer
+      than 10. Computed once per session from all 6 tasks pooled.
+
+  row_segmentation:
+    definition: >-
+      Robust row assignment used by kd_row_dwell_cv on the task's valid-coordinate fixations:
+      1. Assign each fixation to the nearest line_y entry (ties to the lower index).
+      2. Form maximal runs of consecutive fixations with the same assignment.
+      3. Merge adjacent runs whose median y differ by less than 0.5 * line_spacing, unless the
+         transition separating them is classified ILR or RS. The merged run takes the line with the
+         larger share of its fixations (ties to the lower line index). Repeat until stable.
+      4. Reject a run with fewer than 2 fixations or total duration_ms < 100 (NaN durations count
+         as 0); rejected fixations are dropped and not reassigned.
+
+  kd_card_paths:
+    definition: >-
+      Movement path used by kd_card_movement_similarity per KD card:
+      1. Eligible fixations: Fixation rows with finite fix_x_mcs, fix_y_mcs, start_ms, end_ms and
+         finite positive start_media_width/start_media_height. Sort by start_ms, then end_ms, then
+         original row index.
+      2. Build source cumulative Euclidean arc-length knots; collapse consecutive zero-length
+         increments keeping the first occurrence.
+      3. For an unordered card pair (a, b), set N = min(number of eligible fixations of a and b).
+         Interpolate both paths to N equally spaced arc-length points and align by index.
+      4. Direction = (mean over matched nonzero vectors of clip(cos(theta_a - theta_b), -1, 1) + 1) / 2.
+         Length = 1 - |L_a - L_b| / max(L_a, L_b) with L the interpolated path length.
+         Pair similarity = mean(direction, length).
+      5. Session value = mean over the six unordered pairs of the four KD tasks; any invalid pair
+         makes the common feature NaN.
+
+  min_events_defaults:
+    fixations_for_distribution_stats: 10
+    transitions_for_proportions: 9
+    saccades: 10
+
+  missing_value_policy: >-
+    A value is NaN when its min_events condition is not met, when a required input column is NaN
+    for all eligible events, or when the task has no events at all. NaN is written as-is: no
+    imputation, no zero filling, no carrying over from other tasks. Events with a NaN in an input
+    column needed by a feature are excluded from that feature only.
+
+task_families:
+  - name: dir_entropy
+    family: scanpath
+    scope: task
+    formula: >-
+      angle_k = atan2(dy_k, dx_k) in degrees mod 360 (0 = right, 90 = down); sector = floor(angle_k
+      / 45) in 0..7; p_s = share of transitions in sector s; H = -sum p_s log2 p_s / 3.
+    unit: normalised entropy (0-1)
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs, start_ms, end_ms]
+    min_events: 9 transitions
+    missing_value_handling: NaN if fewer than 9 transitions
+
+  - name: fix_count
+    family: timing
+    scope: task
+    formula: n = number of Fixation rows of the task
+    unit: count
+    required_inputs: [trial_id, event_type]
+    min_events: 1 event of the task (0 fixations gives 0)
+    missing_value_handling: NaN only if the task has no events
+
+  - name: fixation_nn_mean_distance
+    family: fixation_spatial
+    scope: task
+    formula: >-
+      For each valid-coordinate fixation point, the Euclidean distance to the nearest OTHER fixation
+      point; value = mean over points.
+    unit: media px
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: 10 valid-coordinate fixations
+    missing_value_handling: NaN if fewer than 10 fixations with non-NaN fix_x_mcs and fix_y_mcs
+
+  - name: fixation_transition_amplitude_median_px
+    family: fixation_transition
+    scope: task
+    formula: >-
+      median of dist_k over the n_trans transitions between consecutive valid-coordinate fixations,
+      dist_k = hypot(dx_k, dy_k).
+    unit: media px
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: 9 transitions (10 valid-coordinate fixations)
+    missing_value_handling: NaN if fewer than 9 transitions
+
+  - name: fix_dur_cv
+    family: fixation_duration
+    scope: task
+    formula: sd(duration_ms of fixations) / mean(duration_ms of fixations)
+    unit: ratio
+    required_inputs: [event_type, duration_ms]
+    min_events: 10 fixations with non-NaN duration_ms
+    missing_value_handling: NaN if n < 10 or mean duration is 0
+
+  - name: gaze_dispersion_cv
+    family: scanpath_geometry
+    scope: task
+    formula: >-
+      Split the valid-coordinate fixation sequence into non-overlapping windows of 10 fixations
+      (drop the final incomplete window). For each window, compute RMS dispersion around the window
+      centroid, normalised by the media diagonal. value = sd(window RMS, ddof=1) / mean(window RMS).
+    unit: ratio
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: at least 20 valid-coordinate fixations (2 complete 10-fixation windows)
+    missing_value_handling: NaN if fewer than 20 valid-coordinate fixations or mean window RMS is 0
+
+  - name: kd_quadrant_transition_count
+    family: king_devick
+    scope: task
+    formula: >-
+      number of consecutive valid-coordinate fixation pairs whose 2x2 quadrant index changes;
+      quadrant = (fix_x_mcs >= media_w / 2) * 2 + (fix_y_mcs >= media_h / 2).
+    unit: count
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: 9 transitions (10 valid-coordinate fixations)
+    missing_value_handling: NaN if fewer than 9 transitions
+
+  - name: large_saccade_proportion
+    family: saccade
+    scope: task
+    formula: >-
+      count(Fixation rows with saccadic_amplitude > 10) / count(Fixation rows with non-NaN
+      saccadic_amplitude).
+    unit: proportion
+    required_inputs: [event_type, saccadic_amplitude]
+    min_events: 10 fixation rows with non-NaN saccadic_amplitude
+    missing_value_handling: NaN if fewer than 10
+
+  - name: regression_prop
+    family: line_structure
+    scope: task
+    formula: >-
+      count(regression transitions) / (n_transitions - count(return_sweep transitions)).
+    unit: proportion
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs, start_ms, end_ms]
+    min_events: 9 transitions
+    missing_value_handling: NaN if fewer than 9 transitions or denominator 0
+
+  - name: revisit_prop
+    family: scanpath
+    scope: task
+    formula: >-
+      AOI grid: line_idx = argmin_j |fix_y_mcs - line_y[j]|; col_idx = clip(floor((fix_x_mcs -
+      text_left) / W_text * 8), 0, 7); cell = (line_idx, col_idx). A visit is a maximal run of
+      consecutive fixations in the same cell. revisit_prop = count(visits whose cell was already
+      visited by an earlier visit) / count(visits).
+    unit: proportion
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: 10 fixations
+    missing_value_handling: NaN if fewer than 10 valid-coordinate fixations or 0 visits
+
+  - name: saccade_amplitude_median
+    family: saccade
+    scope: task
+    formula: >-
+      median(saccadic_amplitude) over Fixation rows with non-NaN value (the fixation-attached
+      incoming saccade).
+    unit: deg
+    required_inputs: [event_type, saccadic_amplitude]
+    min_events: 10 fixation rows with non-NaN saccadic_amplitude
+    missing_value_handling: NaN if fewer than 10
+
+  - name: scanpath_acceleration
+    family: scanpath_geometry
+    scope: task
+    formula: >-
+      For transitions with g_k = start_ms(F_{k+1}) - (start_ms(F_k) + duration_ms(F_k)) >= 5:
+      d_k = dist_k / media_diagonal; speed_k = d_k / (g_k / 1000); t_k = start_ms(F_{k+1}) / 1000.
+      For consecutive speed pairs with t_{k+1} > t_k: a_k = |speed_{k+1} - speed_k| /
+      (t_{k+1} - t_k); value = mean(a_k).
+    unit: media diagonal/s^2
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs, start_ms, duration_ms]
+    min_events: at least 9 transitions with positive gap and 8 valid speed pairs
+    missing_value_handling: NaN if fewer than 9 transitions with g >= 5 or fewer than 8 speed pairs
+
+  - name: scanpath_recurrence_rate
+    family: scanpath_geometry
+    scope: task
+    formula: >-
+      px_per_deg from globals.px_per_deg; r = 1.0 * px_per_deg. For valid-coordinate fixations
+      F_1..F_n in task order, fixation k (0-based k >= 2) is recurrent if
+      min_{j <= k-2} dist(F_j, F_k) <= r. value = count(recurrent k) / (n - 2).
+    unit: proportion
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs, amplitude_deg,
+                      start_gaze_point_x_adcs_px, start_gaze_point_y_adcs_px,
+                      end_gaze_point_x_adcs_px, end_gaze_point_y_adcs_px]
+    min_events: at least 10 valid-coordinate fixations and a finite px_per_deg
+    missing_value_handling: NaN if n < 10 or px_per_deg is NaN; 0 is allowed if no recurrence
+
+  - name: task_duration_s
+    family: timing
+    scope: task
+    formula: (t1_ms - t0_ms) / 1000
+    unit: s
+    required_inputs: [trial_id, start_ms, end_ms]
+    min_events: 1 event of the task
+    missing_value_handling: NaN only if the task has no events
+
+  - name: gaze_path_length
+    family: gaze_scanpath
+    scope: task
+    formula: >-
+      Rebuild the retained sample sequence (globals.retained_sequence) with the combined ADCS gaze
+      point; over consecutive retained rows with non-NaN x and y, sum hypot(dx, dy).
+    unit: ADCS px
+    required_inputs: [start_ms, end_ms, start_gaze_point_x_adcs_px, end_gaze_point_x_adcs_px,
+                      start_gaze_point_y_adcs_px, end_gaze_point_y_adcs_px]
+    min_events: 10 retained sample rows with non-NaN ADCS x and y
+    missing_value_handling: NaN if fewer than 10 rows with both x and y non-NaN
+
+  - name: kd_row_dwell_cv
+    family: kd_row_structure
+    scope: task
+    formula: >-
+      Use the robust row assignment in globals.row_segmentation. For each row with at least one
+      duration-valid fixation, dwell_row = sum(duration_ms of its accepted fixations).
+      value = sd(dwell_row, ddof=1) / mean(dwell_row) over rows with >= 1 duration-valid fixation.
+    unit: ratio
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs, start_ms, end_ms, duration_ms]
+    min_events: at least 10 duration-valid accepted fixations and 3 rows with duration-valid fixations
+    missing_value_handling: NaN if fewer than 10 valid fixations, fewer than 3 rows, or mean dwell 0
+
+  - name: sacc_amp_mean
+    family: saccade
+    scope: task
+    formula: mean(amplitude_deg) over Saccade rows with non-NaN amplitude_deg
+    unit: deg
+    required_inputs: [event_type, amplitude_deg]
+    min_events: 10 saccades with non-NaN amplitude_deg
+    missing_value_handling: NaN if fewer than 10
+
+  - name: saccade_count
+    family: saccade
+    scope: task
+    formula: number of Saccade rows of the task
+    unit: count
+    required_inputs: [trial_id, event_type]
+    min_events: 1 event of the task (0 saccades gives 0)
+    missing_value_handling: NaN only if the task has no events
+
+  - name: scanpath_entropy_rate
+    family: scanpath_geometry
+    scope: task
+    formula: >-
+      Use the original Fixation-row adjacency (a fixation with missing coordinates breaks the chain;
+      do not drop and bridge). For transitions with finite dx, dy, non-zero distance:
+      theta = atan2(dy, dx) mod 360; sector = floor(theta / 45) in 0..7. A valid pair is two
+      CONSECUTIVE transitions (k, k+1) where both are valid. Let c = sector_k, c' = sector_{k+1}.
+      Estimate p(c) = count(current = c) / |S| and p(c' | c) = count(current = c, next = c') /
+      count(current = c) on the same valid-pair set S. H = -sum_{c} p(c) sum_{c'} p(c' | c)
+      log2 p(c' | c), normalised by log2(8) = 3.
+    unit: ratio (normalised entropy)
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: at least 9 valid sector pairs and at least 5 distinct observed sector pairs
+    missing_value_handling: NaN if fewer than 9 valid pairs or fewer than 5 distinct sector pairs
+
+  - name: scanpath_norm
+    family: scanpath
+    scope: task
+    formula: sum(dist_k over all transitions) / W_text
+    unit: text widths
+    required_inputs: [event_type, fix_x_mcs, fix_y_mcs]
+    min_events: 9 transitions
+    missing_value_handling: NaN if fewer than 9 transitions
+
+common_features:
+  - name: total_duration_s
+    family: totals
+    scope: common
+    formula: sum over the 6 tasks of task_duration_s__<task>
+    unit: s
+    required_inputs: [task_duration_s__KD_demo, task_duration_s__KD_1, task_duration_s__KD_2,
+                      task_duration_s__KD_3, task_duration_s__lukeminen_harj,
+                      task_duration_s__lukeminen_1]
+    min_events: all 6 task values non-NaN
+    missing_value_handling: NaN if any of the 6 task values is NaN (NaN propagation; no partial sums)
+
+  - name: total_fixation_count
+    family: totals
+    scope: common
+    formula: sum over the 6 tasks of fix_count__<task>
+    unit: count
+    required_inputs: [fix_count__KD_demo, fix_count__KD_1, fix_count__KD_2, fix_count__KD_3,
+                      fix_count__lukeminen_harj, fix_count__lukeminen_1]
+    min_events: all 6 task values non-NaN
+    missing_value_handling: NaN if any of the 6 task values is NaN (NaN propagation; no partial sums)
+
+  - name: fix_amp_coupling
+    family: fixation_dynamics
+    scope: common
+    formula: >-
+      Spearman rho between saccadic_amplitude (fixation row, incoming saccade) and duration_ms over
+      all fixations except the first fixation of each task; rows with non-NaN saccadic_amplitude
+      and duration_ms; 6 tasks pooled.
+    unit: rho
+    required_inputs: [event_type, saccadic_amplitude, duration_ms]
+    min_events: 50 fixations
+    missing_value_handling: NaN if fewer than 50 eligible fixations
+
+  - name: pupil_median_mm
+    family: pupil
+    scope: common
+    formula: median of event_pupil over all Fixation rows of the 6 tasks
+    unit: mm
+    required_inputs: [event_type, start_pupil_left, end_pupil_left, start_pupil_right,
+                      end_pupil_right, start_validity_left, end_validity_left,
+                      start_validity_right, end_validity_right]
+    min_events: 10 fixations with non-NaN event_pupil
+    missing_value_handling: NaN if fewer than 10
+
+  - name: kd_card_movement_similarity
+    family: cross_task
+    scope: common
+    formula: >-
+      Build the four KD card paths as defined in globals.kd_card_paths. For each unordered pair of
+      the four KD tasks, resample both paths to N = min(m_a, m_b) equally spaced arc-length points;
+      direction = (mean of clip(cos(theta_a - theta_b), -1, 1) over matched nonzero vectors + 1) / 2;
+      length = 1 - |L_a - L_b| / max(L_a, L_b); pair similarity = mean(direction, length).
+      value = mean over the six unordered pairs; any invalid pair gives NaN.
+    unit: similarity in [0,1]
+    required_inputs: [trial_id, event_type, fix_x_mcs, fix_y_mcs, start_ms, end_ms,
+                      start_media_width, start_media_height]
+    min_events: at least 10 eligible fixations per KD card and all six card pairs valid
+    missing_value_handling: NaN if any card has fewer than 10 eligible fixations or any pair is invalid

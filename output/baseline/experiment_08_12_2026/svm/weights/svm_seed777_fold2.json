@@ -1,0 +1,49 @@
+{
+  "best_params": {
+    "C": 10,
+    "gamma": 0.001,
+    "kernel": "rbf"
+  },
+  "exported_keys": {
+    "npz": [
+      "cal0__calibrator__a_",
+      "cal0__calibrator__b_",
+      "cal0__svc__classes_",
+      "cal0__svc__dual_coef_",
+      "cal0__svc__intercept_",
+      "cal0__svc__n_support_",
+      "cal0__svc__support_vectors_",
+      "cal1__calibrator__a_",
+      "cal1__calibrator__b_",
+      "cal1__svc__classes_",
+      "cal1__svc__dual_coef_",
+      "cal1__svc__intercept_",
+      "cal1__svc__n_support_",
+      "cal1__svc__support_vectors_",
+      "cal2__calibrator__a_",
+      "cal2__calibrator__b_",
+      "cal2__svc__classes_",
+      "cal2__svc__dual_coef_",
+      "cal2__svc__intercept_",
+      "cal2__svc__n_support_",
+      "cal2__svc__support_vectors_",
+      "cal3__calibrator__a_",
+      "cal3__calibrator__b_",
+      "cal3__svc__classes_",
+      "cal3__svc__dual_coef_",
+      "cal3__svc__intercept_",
+      "cal3__svc__n_support_",
+      "cal3__svc__support_vectors_"
+    ]
+  },
+  "files": [
+    "svm_seed777_fold2.npz",
+    "svm_seed777_fold2.json"
+  ],
+  "model": "svm",
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 2,
+  "seed": 777,
+  "val_auc": 0.738046398046398
+}

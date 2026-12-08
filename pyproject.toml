@@ -1,0 +1,48 @@
+[project]
+name = "begad-dementia"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Gia Minh Hoang", email = "hoang.giaminh0596@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scipy>=1.18.1",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1,<1.10",
+    "joblib>=1.6.0",
+    "torch>=2.15.0,<2.16",
+]
+
+[project.scripts]
+begad-dementia = "begad_dementia:main"
+begad-baseline = "baseline.run:main"
+begad-predict = "baseline.predict:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["begad_dementia", "dementia_features", "baseline"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["src/baseline/tests", "src/dementia_features/tests"]
+addopts = "-ra --import-mode=importlib"

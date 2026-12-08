@@ -1,0 +1,24 @@
+{
+  "best_params": {
+    "max_depth": null,
+    "max_features": 0.3
+  },
+  "exported_keys": {
+    "npz": [
+      "classes_",
+      "feature_importances_",
+      "n_estimators_",
+      "n_features_in_"
+    ]
+  },
+  "files": [
+    "rf_seed17_fold1.npz",
+    "rf_seed17_fold1.json"
+  ],
+  "model": "rf",
+  "n_input_features": 125,
+  "note": "The joblib bundle is the canonical loadable artifact; weight files are for inspection and transfer.",
+  "outer_fold": 1,
+  "seed": 17,
+  "val_auc": 0.7013125763125764
+}
