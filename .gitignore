@@ -11,3 +11,7 @@ wheels/
 .agent-army/
 tmp/
 .pytest_cache/
+.claude/
+
+# One-off backup taken before resummarizing existing baseline outputs
+output/baseline/experiment_08_12_2026_backup_pre_ppv/

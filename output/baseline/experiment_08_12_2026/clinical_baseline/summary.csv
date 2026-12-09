@@ -1,0 +1,8 @@
+model,threshold_variant,metric,mean,ci_low,ci_high,ci_method,n_val_values,val_auc_sd,primary
+clinical_baseline,mmse_le_28,test_auc,0.6999184006527948,0.630846814668585,0.7688414455514544,subject_cluster_bootstrap_seedmean_stratified,,,True
+clinical_baseline,mmse_le_28,test_acc,0.6720430107526881,0.6020916360605351,0.7407407407407407,subject_cluster_bootstrap_seedmean_stratified,,,True
+clinical_baseline,mmse_le_28,test_sen,0.7719298245614035,0.6724067269643866,0.8703703703703703,subject_cluster_bootstrap_seedmean_stratified,,,True
+clinical_baseline,mmse_le_28,test_spec,0.627906976744186,0.5441016624040921,0.7142857142857143,subject_cluster_bootstrap_seedmean_stratified,,,True
+clinical_baseline,mmse_le_28,test_auc_foldmean,0.7003517316017316,,,descriptive_no_ci,,,True
+clinical_baseline,mmse_le_28,test_ppv,0.4782608695652174,0.3960344471947195,0.5652173913043478,subject_cluster_bootstrap_seedmean_stratified,,,True
+clinical_baseline,mmse_le_28,test_npv,0.8617021276595744,0.7979771115409413,0.9230769230769231,subject_cluster_bootstrap_seedmean_stratified,,,True

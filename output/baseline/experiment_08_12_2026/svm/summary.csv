@@ -11,3 +11,7 @@ svm,constrained,test_sen,0.686036036036036,0.5891524122807018,0.7804818295739351
 svm,constrained,test_spec,0.5679586563307493,0.48847310676238986,0.6534352154772002,subject_cluster_bootstrap_seedmean_stratified,,,True
 svm,constrained,test_auc_foldmean,0.6824215288853447,,,descriptive_no_ci,,,True
 svm,constrained,val_auc,0.7311145562368389,0.7284334274251636,0.7337956850485141,t_nominal_descriptive,120.0,0.01483273391602092,True
+svm,youden,test_ppv,0.4793146049254425,0.4205658506570394,0.5504843208703413,subject_cluster_bootstrap_seedmean_stratified,,,False
+svm,youden,test_npv,0.7562808421243173,0.6896353491010553,0.8243806818492061,subject_cluster_bootstrap_seedmean_stratified,,,False
+svm,constrained,test_ppv,0.4769189983479603,0.4188147797218151,0.5467635329697756,subject_cluster_bootstrap_seedmean_stratified,,,True
+svm,constrained,test_npv,0.7596834989359572,0.6909985468130897,0.8276567642825201,subject_cluster_bootstrap_seedmean_stratified,,,True

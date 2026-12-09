@@ -91,3 +91,15 @@ models:
       dropout: [0.2, 0.5]
       weight_decay: [0.0001, 0.01]
       lr: [0.001]
+
+# Fixed external clinical reference rule (no fitting, no CV): impaired if MMSE <= cutoff.
+# Cut-off: Atiya et al., Alzheimer's & Dementia: DADM 2026, doi:10.1002/dad2.70291
+# (ADNI, CN vs MCI: MMSE 28, sen 63.03 %, spec 70.02 %, AUC 0.70).
+clinical_baseline:
+  name: clinical_baseline
+  source_path: dataset/preprocessed_dataset/participants.csv   # read-only raw dir
+  mmse_col: mmse
+  cutoff: 28
+  rule: "<="
+  threshold_variant: mmse_le_28
+  out_subdir: clinical_baseline

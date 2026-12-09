@@ -40,8 +40,14 @@ def resummarize(experiment: Path) -> pd.DataFrame:
     experiment = Path(experiment)
     cfg = yaml.safe_load((experiment / "config.yaml").read_text(encoding="utf-8"))
     draws = load_draws(experiment / "bootstrap_draws.npz")
-    model_dirs = sorted(d for d in experiment.iterdir()
+    candidates = sorted(d for d in experiment.iterdir()
                         if d.is_dir() and (d / "predictions.csv").exists())
+    # Fitted models have best_params.csv; fixed rules (e.g. clinical_baseline) do not and
+    # are summarised by their own CLI, never mixed into summary_all.csv.
+    model_dirs = [d for d in candidates if (d / "best_params.csv").exists()]
+    for d in candidates:
+        if d not in model_dirs:
+            print(f"{d.name}: skipped (no best_params.csv; not a fitted model)", flush=True)
     # Keep the summary_all model order when present, else config order, else alphabetical.
     order = [m for m in cfg["models"] if m in {d.name for d in model_dirs}]
     order += sorted({d.name for d in model_dirs} - set(order))

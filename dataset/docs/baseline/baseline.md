@@ -4,7 +4,8 @@ This document gives the baseline protocol for separating cognitively normal (CN)
 from sessions with cognitive impairment (MCI or AD, called *cases* below) and reports the
 results of the 30-seed run stored in `output/baseline/experiment_08_12_2026/`. Every result number
 below comes from `output/baseline/experiment_08_12_2026/summary_all.csv`, rounded to three
-decimals.
+decimals, except the Clinical Baseline numbers (Section 8.5), which come from
+`output/baseline/experiment_08_12_2026/clinical_baseline/summary.csv`.
 
 Six model families are evaluated with the same nested, subject-grouped cross-validation
 (4 outer and 4 inner folds):
@@ -181,6 +182,15 @@ predictions per threshold variant, one per session.
   seed, computed from the 203 thresholded predictions: sensitivity = correctly flagged
   case sessions / 74; specificity = correctly cleared CN sessions / 129; accuracy =
   correct sessions / 203. The reported value is the mean over seeds.
+- **Positive and negative predictive value (`test_ppv`, `test_npv`).** For each seed,
+  computed from the same 203 thresholded predictions: PPV = correctly flagged case
+  sessions / all sessions predicted positive; NPV = correctly cleared CN sessions / all
+  sessions predicted negative. The reported value is the mean over seeds. Unlike
+  sensitivity and specificity, PPV and NPV depend on the case prevalence, which is
+  74 / 203 = 0.365 in this cohort; a classifier no better than chance would have PPV 0.365
+  and NPV 0.635 here. At the lower prevalence of a screening population, the same
+  sensitivity and specificity would give a lower PPV and a higher NPV, so the values below
+  do not transfer directly to other settings.
 - **Fold-mean AUC (`test_auc_foldmean`).** For each seed, the AUC within each of the 4
   outer test folds, averaged over folds, then averaged over seeds. It is descriptive and
   has **no confidence interval**. Pooled AUC ranks sessions across folds whose models
@@ -216,25 +226,25 @@ are chosen after tuning.
 
 ### 8.1 Primary variant: constrained threshold (OOF sensitivity ≥ 0.70, specificity ≥ 0.30)
 
-| Model | Test AUC (pooled) [95 % CI] | Sensitivity [95 % CI] | Specificity [95 % CI] | Accuracy [95 % CI] | Fold-mean AUC | Validation AUC (SD) |
-|---|---|---|---|---|---|---|
-| `lr` | 0.658 [0.580, 0.741] | 0.689 [0.581, 0.795] | 0.558 [0.476, 0.647] | 0.606 [0.541, 0.677] | 0.684 | 0.732 (0.028) |
-| `svm` | 0.676 [0.605, 0.751] | 0.686 [0.589, 0.780] | 0.568 [0.488, 0.653] | 0.611 [0.552, 0.673] | 0.682 | 0.731 (0.015) |
-| `rf` | 0.687 [0.609, 0.765] | 0.751 [0.653, 0.847] | 0.499 [0.423, 0.582] | 0.591 [0.530, 0.655] | 0.697 | 0.709 (0.027) |
-| `knn` | 0.640 [0.551, 0.725] | 0.703 [0.583, 0.814] | 0.473 [0.378, 0.567] | 0.557 [0.483, 0.631] | 0.643 | 0.672 (0.010) |
-| `kmeans` | 0.642 [0.563, 0.717] | 0.695 [0.600, 0.789] | 0.511 [0.439, 0.580] | 0.578 [0.518, 0.633] | 0.641 | 0.661 (0.024) |
-| `fnn` | 0.692 [0.619, 0.764] | 0.740 [0.649, 0.824] | 0.523 [0.459, 0.590] | 0.602 [0.551, 0.654] | 0.716 | 0.706 (0.032) |
+| Model | Test AUC (pooled) [95 % CI] | Sensitivity [95 % CI] | Specificity [95 % CI] | Accuracy [95 % CI] | PPV [95 % CI] | NPV [95 % CI] | Fold-mean AUC | Validation AUC (SD) |
+|---|---|---|---|---|---|---|---|---|
+| `lr` | 0.658 [0.580, 0.741] | 0.689 [0.581, 0.795] | 0.558 [0.476, 0.647] | 0.606 [0.541, 0.677] | 0.472 [0.410, 0.545] | 0.758 [0.685, 0.835] | 0.684 | 0.732 (0.028) |
+| `svm` | 0.676 [0.605, 0.751] | 0.686 [0.589, 0.780] | 0.568 [0.488, 0.653] | 0.611 [0.552, 0.673] | 0.477 [0.419, 0.547] | 0.760 [0.691, 0.828] | 0.682 | 0.731 (0.015) |
+| `rf` | 0.687 [0.609, 0.765] | 0.751 [0.653, 0.847] | 0.499 [0.423, 0.582] | 0.591 [0.530, 0.655] | 0.463 [0.409, 0.523] | 0.778 [0.700, 0.856] | 0.697 | 0.709 (0.027) |
+| `knn` | 0.640 [0.551, 0.725] | 0.703 [0.583, 0.814] | 0.473 [0.378, 0.567] | 0.557 [0.483, 0.631] | 0.433 [0.370, 0.500] | 0.735 [0.646, 0.825] | 0.643 | 0.672 (0.010) |
+| `kmeans` | 0.642 [0.563, 0.717] | 0.695 [0.600, 0.789] | 0.511 [0.439, 0.580] | 0.578 [0.518, 0.633] | 0.453 [0.399, 0.512] | 0.746 [0.670, 0.820] | 0.641 | 0.661 (0.024) |
+| `fnn` | 0.692 [0.619, 0.764] | 0.740 [0.649, 0.824] | 0.523 [0.459, 0.590] | 0.602 [0.551, 0.654] | 0.480 [0.429, 0.536] | 0.778 [0.707, 0.846] | 0.716 | 0.706 (0.032) |
 
 ### 8.2 Secondary variant: Youden threshold
 
-| Model | Test AUC (pooled) [95 % CI] | Sensitivity [95 % CI] | Specificity [95 % CI] | Accuracy [95 % CI] | Fold-mean AUC | Validation AUC (SD) |
-|---|---|---|---|---|---|---|
-| `lr` | 0.658 [0.580, 0.741] | 0.608 [0.493, 0.722] | 0.674 [0.588, 0.758] | 0.650 [0.585, 0.719] | 0.684 | 0.732 (0.028) |
-| `svm` | 0.676 [0.605, 0.751] | 0.674 [0.577, 0.769] | 0.579 [0.501, 0.664] | 0.614 [0.553, 0.676] | 0.682 | 0.731 (0.015) |
-| `rf` | 0.687 [0.609, 0.765] | 0.639 [0.532, 0.746] | 0.624 [0.549, 0.698] | 0.630 [0.568, 0.692] | 0.697 | 0.709 (0.027) |
-| `knn` | 0.640 [0.551, 0.725] | 0.649 [0.534, 0.763] | 0.512 [0.417, 0.605] | 0.562 [0.485, 0.635] | 0.643 | 0.672 (0.010) |
-| `kmeans` | 0.642 [0.563, 0.717] | 0.609 [0.502, 0.713] | 0.621 [0.549, 0.694] | 0.617 [0.556, 0.676] | 0.641 | 0.661 (0.024) |
-| `fnn` | 0.692 [0.619, 0.764] | 0.610 [0.518, 0.700] | 0.675 [0.613, 0.738] | 0.652 [0.600, 0.701] | 0.716 | 0.706 (0.032) |
+| Model | Test AUC (pooled) [95 % CI] | Sensitivity [95 % CI] | Specificity [95 % CI] | Accuracy [95 % CI] | PPV [95 % CI] | NPV [95 % CI] | Fold-mean AUC | Validation AUC (SD) |
+|---|---|---|---|---|---|---|---|---|
+| `lr` | 0.658 [0.580, 0.741] | 0.608 [0.493, 0.722] | 0.674 [0.588, 0.758] | 0.650 [0.585, 0.719] | 0.517 [0.443, 0.607] | 0.750 [0.686, 0.817] | 0.684 | 0.732 (0.028) |
+| `svm` | 0.676 [0.605, 0.751] | 0.674 [0.577, 0.769] | 0.579 [0.501, 0.664] | 0.614 [0.553, 0.676] | 0.479 [0.421, 0.550] | 0.756 [0.690, 0.824] | 0.682 | 0.731 (0.015) |
+| `rf` | 0.687 [0.609, 0.765] | 0.639 [0.532, 0.746] | 0.624 [0.549, 0.698] | 0.630 [0.568, 0.692] | 0.496 [0.432, 0.570] | 0.752 [0.682, 0.815] | 0.697 | 0.709 (0.027) |
+| `knn` | 0.640 [0.551, 0.725] | 0.649 [0.534, 0.763] | 0.512 [0.417, 0.605] | 0.562 [0.485, 0.635] | 0.432 [0.362, 0.505] | 0.717 [0.635, 0.800] | 0.643 | 0.672 (0.010) |
+| `kmeans` | 0.642 [0.563, 0.717] | 0.609 [0.502, 0.713] | 0.621 [0.549, 0.694] | 0.617 [0.556, 0.676] | 0.483 [0.417, 0.554] | 0.736 [0.667, 0.802] | 0.641 | 0.661 (0.024) |
+| `fnn` | 0.692 [0.619, 0.764] | 0.610 [0.518, 0.700] | 0.675 [0.613, 0.738] | 0.652 [0.600, 0.701] | 0.525 [0.463, 0.593] | 0.753 [0.697, 0.806] | 0.716 | 0.706 (0.032) |
 
 ### 8.3 Validation AUC intervals
 
@@ -259,6 +269,37 @@ of the tuning scores and are not test-set intervals.
   sensitivity slightly below 0.70. The floor was enforced on the inner OOF data only.
 - Compared with Youden, the constrained rule raises sensitivity and lowers specificity and
   accuracy for every model, as expected from the sensitivity floor.
+- Across models and both variants, mean PPV is 0.432 to 0.525 and mean NPV is 0.717 to
+  0.778, against chance levels of 0.365 and 0.635 at this cohort's prevalence (Section 7).
+  These values hold for a case prevalence of 0.365 only.
+
+### 8.5 Clinical Baseline
+
+The Clinical Baseline is a fixed rule on the Mini-Mental State Examination (MMSE) score. It
+uses no eye-tracking features. A session is predicted impaired (`y_pred = 1`) if its MMSE
+is ≤ 28, and CN (`y_pred = 0`) otherwise. The cut-off of 28 is the MMSE cut-off for CN vs
+MCI reported by Atiya S, Aschebrook-Kilfoy B, Konda S and the Alzheimer's Disease
+Neuroimaging Initiative, "Comparative methods for determining MoCA, MMSE, and CDR cut-offs
+in Alzheimer's disease: insights from the ADNI study", *Alzheimer's & Dementia: Diagnosis,
+Assessment & Disease Monitoring*, 2026, doi:10.1002/dad2.70291.
+
+- **Input.** The MMSE score is taken from `dataset/preprocessed_dataset/participants.csv`
+  and joined to the sessions on `session_id`.
+- **No fitting.** The rule has no parameters to learn, so there is no cross-validation, no
+  tuning, no threshold selection and no seeds.
+- **Sessions.** The rule is evaluated on the 186 sessions that have an MMSE score: 129 CN
+  sessions and 57 case sessions.
+- **Metrics.** Defined as in Section 7, on these 186 sessions: sensitivity = correctly
+  flagged case sessions / 57; specificity = correctly cleared CN sessions / 129; accuracy =
+  correct sessions / 186. The binary prediction is also the score, so the ROC curve has a
+  single operating point and AUC = (sensitivity + specificity) / 2.
+- **Confidence intervals.** 95 % percentile intervals from the same subject-cluster
+  bootstrap draws as the models (Section 7), restricted to the subjects with at least one
+  evaluated session.
+
+| Rule | AUC [95 % CI] | Sensitivity [95 % CI] | Specificity [95 % CI] | Accuracy [95 % CI] | PPV [95 % CI] | NPV [95 % CI] |
+|---|---|---|---|---|---|---|
+| MMSE ≤ 28 | 0.700 [0.631, 0.769] | 0.772 [0.672, 0.870] | 0.628 [0.544, 0.714] | 0.672 [0.602, 0.741] | 0.478 [0.396, 0.565] | 0.862 [0.798, 0.923] |
 
 ## 9. Running the baseline
 
@@ -278,13 +319,19 @@ uv run python -m baseline.run --exp-name my_run        # explicit experiment dir
 uv run python -m baseline.predict --artifact output/baseline/<experiment>/lr/models/lr_seed0_fold0.joblib \
     --input dataset/dementia_features/participant_features.csv --output predictions.csv
 
+# Clinical Baseline (MMSE ≤ 28, Section 8.5) on an existing experiment's bootstrap draws
+uv run python -m baseline.clinical --experiment output/baseline/experiment_08_12_2026
+
 # Tests
 uv run pytest src/baseline/tests -q
 ```
 
 The default experiment directory is `output/baseline/experiment_<DD_MM_YYYY>`. An
 existing directory is never overwritten; use `--exp-name` for a second run on the same
-day.
+day. `baseline.clinical` reads `bootstrap_draws.npz` from the given experiment and writes
+its three files to `<experiment>/clinical_baseline/`, replacing any earlier ones. Its
+settings (MMSE source file and column, cut-off, rule, output subdirectory) are in the
+`clinical_baseline:` block of `src/baseline/config.yaml`.
 
 **Configuration.** `src/baseline/config.yaml` holds the data, dictionary and fold paths,
 the cohort mapping, threshold variants and floors, bootstrap settings, and each model's
@@ -313,21 +360,26 @@ output/baseline/experiment_08_12_2026/
 ├── config.yaml            # copy of the config; seeds_file points to the seeds.yaml below
 ├── seeds.yaml             # the seeds actually run (30)
 ├── bootstrap_draws.npz    # subject-cluster draw counts (2000 × 160), shared by all models
-├── summary_all.csv        # all models: 6 × 12 rows
+├── summary_all.csv        # all models: 6 × 16 rows
+├── clinical_baseline/     # Clinical Baseline, MMSE ≤ 28 (Section 8.5)
+│   ├── predictions.csv      # same columns as the models' predictions.csv; one row per
+│   │                        # session with an MMSE score (186 rows)
+│   ├── metrics_per_seed.csv # one row: auc, acc, sen, spec, ppv, npv
+│   └── summary.csv          # 7 rows: the test metrics above plus test_auc_foldmean; no val_auc
 └── <model>/               # lr, svm, rf, knn, kmeans, fnn
     ├── predictions.csv      # seed, outer_fold, threshold_variant, session_id, subject_id,
     │                        # y_true, prob, threshold, y_pred, threshold_feasible (12,180 rows)
     ├── thresholds.csv       # per seed × fold × variant: rule, floors, threshold, OOF sen/spec/J,
     │                        # feasibility, primary flag (240 rows)
     ├── best_params.csv      # per seed × fold: selected configuration and val_auc (120 rows)
-    ├── metrics_per_seed.csv # per seed × variant: auc, acc, sen, spec (60 rows)
-    ├── summary.csv          # 12 rows: 6 metrics × 2 variants
+    ├── metrics_per_seed.csv # per seed × variant: auc, acc, sen, spec, ppv, npv (60 rows)
+    ├── summary.csv          # 16 rows: 8 metrics × 2 variants
     ├── models/<model>_seed<S>_fold<K>.joblib    # fitted pipeline, thresholds, feature names (120)
     └── weights/<model>_seed<S>_fold<K>.npz/.json # learned arrays + metadata; fnn also .pt (120 each)
 ```
 
 `summary_all.csv` columns: `model`, `threshold_variant`, `metric` (`test_auc`, `test_acc`,
-`test_sen`, `test_spec`, `test_auc_foldmean`, `val_auc`), `mean`, `ci_low`, `ci_high`,
+`test_sen`, `test_spec`, `test_ppv`, `test_npv`, `test_auc_foldmean`, `val_auc`), `mean`, `ci_low`, `ci_high`,
 `ci_method` (`subject_cluster_bootstrap_seedmean_stratified`, `descriptive_no_ci` or
 `t_nominal_descriptive`), `n_val_values` and `val_auc_sd` (filled for `val_auc` only),
 and `primary`.
@@ -356,7 +408,8 @@ inspection and transfer.
    sessions scored by four different fitted models, whose probability scales need not
    agree, so a lower pooled value is plausible. Fold-mean AUC has no confidence interval.
 6. **AUC is threshold-free.** Test AUC, fold-mean AUC and validation AUC are identical
-   under the two threshold variants; only sensitivity, specificity and accuracy differ.
+   under the two threshold variants; only sensitivity, specificity, accuracy, PPV and NPV
+   differ.
 7. **Validation AUC is not an independent estimate.** It is the score maximised during
    tuning, on data from the same outer-training sets, so it is expected to be optimistic. For
    every model it is higher than the pooled test AUC. Its t-interval treats 120 overlapping, correlated

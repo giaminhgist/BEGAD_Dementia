@@ -61,3 +61,19 @@ def test_resummarize_matches_run_code_paths(tmp_path):
         mps = pd.read_csv(exp / model / "metrics_per_seed.csv")
         assert list(mps.columns) == cv.METRIC_COLUMNS and len(mps) == 4
     assert {"test_ppv", "test_npv"} <= set(got["metric"])
+
+
+def test_resummarize_skips_clinical_baseline_dir(tmp_path, capsys):
+    exp, expected = _make_experiment(tmp_path)
+    resummarize.resummarize(exp)
+    before = (exp / "summary_all.csv").read_bytes()
+    clin = exp / "clinical_baseline"
+    clin.mkdir()
+    pd.read_csv(exp / "lr" / "predictions.csv").to_csv(clin / "predictions.csv", index=False)
+    pd.DataFrame({"x": [1]}).to_csv(clin / "summary.csv", index=False)
+    clin_before = (clin / "summary.csv").read_bytes()
+    resummarize.resummarize(exp)
+    assert (exp / "summary_all.csv").read_bytes() == before
+    assert not (pd.read_csv(exp / "summary_all.csv")["model"] == "clinical_baseline").any()
+    assert (clin / "summary.csv").read_bytes() == clin_before
+    assert "clinical_baseline: skipped" in capsys.readouterr().out

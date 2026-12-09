@@ -11,3 +11,7 @@ rf,constrained,test_sen,0.7513513513513514,0.6530447909156453,0.846753397065897,
 rf,constrained,test_spec,0.4992248062015504,0.42257004332791726,0.5821837090952124,subject_cluster_bootstrap_seedmean_stratified,,,True
 rf,constrained,test_auc_foldmean,0.6969368853003722,,,descriptive_no_ci,,,True
 rf,constrained,val_auc,0.708883021391853,0.7039631443713522,0.7138028984123538,t_nominal_descriptive,120.0,0.027218097999191646,True
+rf,youden,test_ppv,0.4964128864114207,0.4315611535855571,0.5703120272298949,subject_cluster_bootstrap_seedmean_stratified,,,False
+rf,youden,test_npv,0.7517064087447404,0.6824267017497526,0.8153431285216252,subject_cluster_bootstrap_seedmean_stratified,,,False
+rf,constrained,test_ppv,0.4634790348061855,0.40881056669435367,0.5232464852793021,subject_cluster_bootstrap_seedmean_stratified,,,True
+rf,constrained,test_npv,0.777839491991328,0.6995641269798683,0.8560366626468608,subject_cluster_bootstrap_seedmean_stratified,,,True

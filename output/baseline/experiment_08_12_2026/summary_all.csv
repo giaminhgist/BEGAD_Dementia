@@ -11,6 +11,10 @@ lr,constrained,test_sen,0.6891891891891893,0.5810810810810808,0.7945205479452052
 lr,constrained,test_spec,0.5581395348837208,0.4761904761904762,0.6470932904411764,subject_cluster_bootstrap_seedmean_stratified,,,True
 lr,constrained,test_auc_foldmean,0.6844223484848483,,,descriptive_no_ci,,,True
 lr,constrained,val_auc,0.731971883792536,0.726921840374966,0.737021927210106,t_nominal_descriptive,120.0,0.027938213916086942,True
+lr,youden,test_ppv,0.517241379310345,0.4431782220943614,0.6067516051364363,subject_cluster_bootstrap_seedmean_stratified,,,False
+lr,youden,test_npv,0.75,0.6857142857142857,0.8166847826086955,subject_cluster_bootstrap_seedmean_stratified,,,False
+lr,constrained,test_ppv,0.47222222222222204,0.4099880952380953,0.5454755892255887,subject_cluster_bootstrap_seedmean_stratified,,,True
+lr,constrained,test_npv,0.7578947368421051,0.6847683066361556,0.83505437861108,subject_cluster_bootstrap_seedmean_stratified,,,True
 svm,youden,test_auc,0.6763530972833298,0.6052708536504343,0.7510202015263864,subject_cluster_bootstrap_seedmean_stratified,,,False
 svm,youden,test_acc,0.6137931034482758,0.5526687301390781,0.6760781944478179,subject_cluster_bootstrap_seedmean_stratified,,,False
 svm,youden,test_sen,0.6738738738738739,0.5773116438356164,0.7690605590062113,subject_cluster_bootstrap_seedmean_stratified,,,False
@@ -23,6 +27,10 @@ svm,constrained,test_sen,0.686036036036036,0.5891524122807018,0.7804818295739351
 svm,constrained,test_spec,0.5679586563307493,0.48847310676238986,0.6534352154772002,subject_cluster_bootstrap_seedmean_stratified,,,True
 svm,constrained,test_auc_foldmean,0.6824215288853447,,,descriptive_no_ci,,,True
 svm,constrained,val_auc,0.7311145562368389,0.7284334274251636,0.7337956850485141,t_nominal_descriptive,120.0,0.01483273391602092,True
+svm,youden,test_ppv,0.4793146049254425,0.4205658506570394,0.5504843208703413,subject_cluster_bootstrap_seedmean_stratified,,,False
+svm,youden,test_npv,0.7562808421243173,0.6896353491010553,0.8243806818492061,subject_cluster_bootstrap_seedmean_stratified,,,False
+svm,constrained,test_ppv,0.4769189983479603,0.4188147797218151,0.5467635329697756,subject_cluster_bootstrap_seedmean_stratified,,,True
+svm,constrained,test_npv,0.7596834989359572,0.6909985468130897,0.8276567642825201,subject_cluster_bootstrap_seedmean_stratified,,,True
 rf,youden,test_auc,0.6873524687478177,0.6087790172219399,0.7654936893738978,subject_cluster_bootstrap_seedmean_stratified,,,False
 rf,youden,test_acc,0.6295566502463052,0.5676358048082186,0.6916688144329899,subject_cluster_bootstrap_seedmean_stratified,,,False
 rf,youden,test_sen,0.6387387387387388,0.5315413145539906,0.7456181286549708,subject_cluster_bootstrap_seedmean_stratified,,,False
@@ -35,6 +43,10 @@ rf,constrained,test_sen,0.7513513513513514,0.6530447909156453,0.846753397065897,
 rf,constrained,test_spec,0.4992248062015504,0.42257004332791726,0.5821837090952124,subject_cluster_bootstrap_seedmean_stratified,,,True
 rf,constrained,test_auc_foldmean,0.6969368853003722,,,descriptive_no_ci,,,True
 rf,constrained,val_auc,0.708883021391853,0.7039631443713522,0.7138028984123538,t_nominal_descriptive,120.0,0.027218097999191646,True
+rf,youden,test_ppv,0.4964128864114207,0.4315611535855571,0.5703120272298949,subject_cluster_bootstrap_seedmean_stratified,,,False
+rf,youden,test_npv,0.7517064087447404,0.6824267017497526,0.8153431285216252,subject_cluster_bootstrap_seedmean_stratified,,,False
+rf,constrained,test_ppv,0.4634790348061855,0.40881056669435367,0.5232464852793021,subject_cluster_bootstrap_seedmean_stratified,,,True
+rf,constrained,test_npv,0.777839491991328,0.6995641269798683,0.8560366626468608,subject_cluster_bootstrap_seedmean_stratified,,,True
 knn,youden,test_auc,0.6401634192331865,0.5509013675922091,0.7253388900416626,subject_cluster_bootstrap_seedmean_stratified,,,False
 knn,youden,test_acc,0.5615763546798029,0.4851485148514848,0.6354679802955662,subject_cluster_bootstrap_seedmean_stratified,,,False
 knn,youden,test_sen,0.6486486486486488,0.5342465753424661,0.7631761695906435,subject_cluster_bootstrap_seedmean_stratified,,,False
@@ -47,6 +59,10 @@ knn,constrained,test_sen,0.7027027027027025,0.5833069620253166,0.814285714285714
 knn,constrained,test_spec,0.47286821705426374,0.37775641025641055,0.5669350099894233,subject_cluster_bootstrap_seedmean_stratified,,,True
 knn,constrained,test_auc_foldmean,0.6425466285663651,,,descriptive_no_ci,,,True
 knn,constrained,val_auc,0.6717224080267559,0.669981627962606,0.6734631880909058,t_nominal_descriptive,120.0,0.009630468847826326,True
+knn,youden,test_ppv,0.4324324324324323,0.3620508548246886,0.5047619047619047,subject_cluster_bootstrap_seedmean_stratified,,,False
+knn,youden,test_npv,0.7173913043478257,0.6352719797596457,0.8000000000000004,subject_cluster_bootstrap_seedmean_stratified,,,False
+knn,constrained,test_ppv,0.4333333333333334,0.3695603211907561,0.5000939849624055,subject_cluster_bootstrap_seedmean_stratified,,,True
+knn,constrained,test_npv,0.7349397590361446,0.6463221673355972,0.8250145348837203,subject_cluster_bootstrap_seedmean_stratified,,,True
 kmeans,youden,test_auc,0.6415269921083874,0.5628890172313736,0.7169545590553993,subject_cluster_bootstrap_seedmean_stratified,,,False
 kmeans,youden,test_acc,0.6169129720853859,0.5556062500000001,0.6757280265339968,subject_cluster_bootstrap_seedmean_stratified,,,False
 kmeans,youden,test_sen,0.609009009009009,0.5018506006006005,0.7128667645140248,subject_cluster_bootstrap_seedmean_stratified,,,False
@@ -59,6 +75,10 @@ kmeans,constrained,test_sen,0.6954954954954954,0.5999890350877195,0.788746460746
 kmeans,constrained,test_spec,0.5105943152454779,0.43853515625,0.5801141571889321,subject_cluster_bootstrap_seedmean_stratified,,,True
 kmeans,constrained,test_auc_foldmean,0.6413046884229723,,,descriptive_no_ci,,,True
 kmeans,constrained,val_auc,0.6610904070391164,0.6567090219190443,0.6654717921591884,t_nominal_descriptive,120.0,0.024239014323610093,True
+kmeans,youden,test_ppv,0.48333212398048714,0.41736064223244485,0.5543959261800628,subject_cluster_bootstrap_seedmean_stratified,,,False
+kmeans,youden,test_npv,0.736100882579789,0.6672991099741462,0.8021685214759332,subject_cluster_bootstrap_seedmean_stratified,,,False
+kmeans,constrained,test_ppv,0.4534635297878279,0.3987391816646183,0.5116696775105728,subject_cluster_bootstrap_seedmean_stratified,,,True
+kmeans,constrained,test_npv,0.7459431236936946,0.6703817209494782,0.8196962267547503,subject_cluster_bootstrap_seedmean_stratified,,,True
 fnn,youden,test_auc,0.691874432572107,0.6186726718959128,0.7638300741862503,subject_cluster_bootstrap_seedmean_stratified,,,False
 fnn,youden,test_acc,0.6517241379310346,0.6004935780282262,0.7009808823529412,subject_cluster_bootstrap_seedmean_stratified,,,False
 fnn,youden,test_sen,0.6103603603603605,0.518217117117117,0.6995422535211266,subject_cluster_bootstrap_seedmean_stratified,,,False
@@ -71,3 +91,7 @@ fnn,constrained,test_sen,0.7396396396396395,0.6489170274170273,0.823684210526315
 fnn,constrained,test_spec,0.5232558139534883,0.45864825581395363,0.5898263358778626,subject_cluster_bootstrap_seedmean_stratified,,,True
 fnn,constrained,test_auc_foldmean,0.7157226504814225,,,descriptive_no_ci,,,True
 fnn,constrained,val_auc,0.706122383529313,0.7002622568980117,0.7119825101606143,t_nominal_descriptive,120.0,0.03241981461605613,True
+fnn,youden,test_ppv,0.5247762768936067,0.46304985396090215,0.5926906960537444,subject_cluster_bootstrap_seedmean_stratified,,,False
+fnn,youden,test_npv,0.7526102863404758,0.6970431284352883,0.8058434951047341,subject_cluster_bootstrap_seedmean_stratified,,,False
+fnn,constrained,test_ppv,0.48018319614426364,0.42851703004676317,0.5364301667310489,subject_cluster_bootstrap_seedmean_stratified,,,True
+fnn,constrained,test_npv,0.7779509457352627,0.7071780314814816,0.8457329907805504,subject_cluster_bootstrap_seedmean_stratified,,,True
