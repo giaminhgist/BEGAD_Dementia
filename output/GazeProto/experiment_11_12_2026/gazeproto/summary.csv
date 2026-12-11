@@ -1,0 +1,17 @@
+model,threshold_variant,metric,mean,ci_low,ci_high,ci_method,n_val_values,val_auc_sd,primary,n_seeds
+gazeproto,youden,test_auc,0.7177875549968572,0.647779823137838,0.789366227566835,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,youden,test_acc,0.6366174055829227,0.5876416957026712,0.6850935760953264,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,youden,test_sen,0.6729729729729731,0.5893294372294373,0.7557218915343914,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,youden,test_spec,0.6157622739018087,0.552493291416931,0.6794295952263779,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,youden,test_auc_foldmean,0.7323834331989487,,,descriptive_no_ci,,,False,30
+gazeproto,youden,val_auc,0.6948976022551657,0.6889787053617351,0.7008164991485963,t_nominal_descriptive,120.0,0.032744947693043515,False,30
+gazeproto,constrained,test_auc,0.7177875549968572,0.647779823137838,0.789366227566835,subject_cluster_bootstrap_seedmean_stratified,,,True,30
+gazeproto,constrained,test_acc,0.5760262725779967,0.522164159771709,0.6287145617000722,subject_cluster_bootstrap_seedmean_stratified,,,True,30
+gazeproto,constrained,test_sen,0.8315315315315314,0.7438511208576999,0.9044444444444443,subject_cluster_bootstrap_seedmean_stratified,,,True,30
+gazeproto,constrained,test_spec,0.42945736434108545,0.3604119770002447,0.5022914181774809,subject_cluster_bootstrap_seedmean_stratified,,,True,30
+gazeproto,constrained,test_auc_foldmean,0.7323834331989487,,,descriptive_no_ci,,,True,30
+gazeproto,constrained,val_auc,0.6948976022551657,0.6889787053617351,0.7008164991485963,t_nominal_descriptive,120.0,0.032744947693043515,True,30
+gazeproto,youden,test_ppv,0.5083416096168886,0.4551061802520834,0.5693808560272071,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,youden,test_npv,0.7697718604118333,0.7098879183010972,0.8254860999985214,subject_cluster_bootstrap_seedmean_stratified,,,False,30
+gazeproto,constrained,test_ppv,0.45634755216719947,0.4127889268054777,0.5071178799849151,subject_cluster_bootstrap_seedmean_stratified,,,True,30
+gazeproto,constrained,test_npv,0.8167321887113668,0.7309580313185323,0.8940389220489044,subject_cluster_bootstrap_seedmean_stratified,,,True,30

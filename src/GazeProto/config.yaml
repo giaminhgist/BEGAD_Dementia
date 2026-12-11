@@ -1,0 +1,89 @@
+# GazeProto configuration. Paths are relative to the repository root.
+# Family blocks Linear(6,4), commons Linear(5,4), direct path Linear(125,2).
+data_path: dataset/dementia_features/participant_features.csv
+dictionary_path: dataset/dementia_features/feature_dictionary.csv
+output_root: output/GazeProto
+
+folds:
+  outer: dataset/fold/outer_folds_seed42.csv
+  inner: dataset/fold/inner_folds_seed42.csv
+
+seeds_file: src/config/seeds.yaml
+
+cohort:
+  session_col: session_id
+  subject_col: subject_id
+  group_col: group_code
+  classes: {CN: 0, MCI: 1, AD: 2}
+  positive_codes: [1, 2]
+  meta_cols: [session_id, subject_id, visit, group, group_code, used_in_analysis]
+  n_features: 125
+
+threshold:
+  primary: constrained
+  variants:
+    youden:
+      rule: youden
+    constrained:
+      rule: youden_constrained
+      sen_min: 0.70
+      spec_min: 0.30
+
+bootstrap:
+  n: 2000
+  seed: 20261202
+
+n_jobs: 1                 # joblib workers across seeds (each worker uses 1 torch thread)
+save_models: true         # state_dicts of the 4 inner fits of every (seed, outer fold), each at e*
+
+smoke:
+  seeds: 2
+  bootstrap_n: 50
+
+clinical:
+  source_path: dataset/preprocessed_dataset/participants.csv
+  mmse_col: mmse
+  cutoff: 28
+  rule: "<="
+  threshold_variant: mmse_le_28
+
+gazeproto:
+  model_name: gazeproto
+  encoder:
+    n_family: 20            # feature families; columns 6f..6f+5 are family f over the 6 tasks
+    family_size: 6
+    n_common: 5             # columns 120..124
+    d_family: 4
+    d_common: 4
+    hidden: [64, 32]
+    dropout: 0.2            # MLP1 only
+    linear_skip: true       # direct FNN path Linear(125,2)
+  temperature_init: 0.3
+  temperature_bounds: [0.25, 1.0]
+  alpha_init: 0.5
+  episode:
+    k_support: 12
+    q_query: 16
+    # Fallback, one step at a time: (12,16), (12,15), ..., (12,q_min), then
+    # (11,q_min), ..., (k_min,q_min); none feasible -> episode dropped
+    q_min: 4
+    k_min: 8
+    max_retries: 20
+    episodes_per_epoch: 20
+  # Diagnostics columns in proto_diagnostics.csv (one row per inner fold):
+  #   e_star: shared epoch chosen on the smoothed mean inner-val AUC
+  #   stop_epoch, smoothed_best_auc, val_auc_at_estar (this fold's AUC at e*), best_val_ce
+  #   tau / alpha: the model at e*. embedding_collapse_fraction / n_zero_prototypes: computed once
+  #     on the model at e*, eval mode, over the fit's training rows plus validation rows.
+  #   *_train_total: cumulative counters over every training episode and per-epoch evaluation
+  #     pass of the fit, including epochs after e*.
+  training:
+    lr: 1.0e-4              # single fixed config; no config selection
+    weight_decay: 1.0e-3
+    warmup_epochs: 5        # linear per-step warmup 0 -> lr over 5 * episodes_per_epoch steps
+    label_smoothing: 0.1    # training CE on query rows only; validation CE is unsmoothed
+    max_epochs: 200
+    min_epochs: 20          # stop needs epoch >= min_epochs ...
+    patience: 15            # ... and no strict improvement of the smoothed curve for 15 epochs
+    smoothing_window: 3     # trailing mean of the 4-fold mean val AUC
+    grad_clip: 5.0
